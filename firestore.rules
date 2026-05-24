@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public read for gym discovery
+    match /owners/{ownerId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Public read for exercises library
+    match /exercises/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Public read for equipment (landing page)
+    match /equipment/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Admins collection — readable by the admin themselves
+    match /admins/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null;
+    }
+
+    // All other collections — any authenticated user
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

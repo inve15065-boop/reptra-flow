@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GymFlow - Professional Gym Management System" />
+  <title>GymFlow</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7c3aed" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+<!-- ═══ LOADER ════════════════════════════════════════════════════ -->
+<div id="app-loader" class="app-loader">
+  <div class="loader-content">
+    <div class="loader-logo"><i class="fas fa-dumbbell"></i><span>GymFlow</span></div>
+    <div class="loader-spinner"></div>
+  </div>
+</div>
+
+<!-- ═══ LANDING SCREEN ═══════════════════════════════════════════ -->
+<div id="landing-screen" class="hidden">
+
+  <!-- Header -->
+  <header class="landing-header">
+    <div class="landing-header-inner">
+      <div class="landing-brand"><i class="fas fa-dumbbell"></i><span>GymFlow</span></div>
+
+      <!-- Nav links -->
+      <nav class="landing-nav">
+        <a href="#gyms-section" class="lnav-link">Gyms</a>
+        <a href="#features-section" class="lnav-link">Features</a>
+        <a href="#about-section" class="lnav-link">About</a>
+        <a href="#contact-section" class="lnav-link">Contact</a>
+
+        <!-- Our Apps dropdown -->
+        <div class="lnav-dropdown">
+          <button class="lnav-link lnav-dropdown-btn">
+            Our Apps <i class="fas fa-chevron-down" style="font-size:0.7rem;margin-left:4px"></i>
+          </button>
+          <div class="lnav-dropdown-menu">
+            <a href="https://zent-hub.web.app" target="_blank" rel="noopener">
+              <i class="fas fa-cube"></i> Zent Hub
+            </a>
+            <a href="https://reveq-1.web.app" target="_blank" rel="noopener">
+              <i class="fas fa-star"></i> Reveq
+            </a>
+            <a href="https://room-control-12.web.app" target="_blank" rel="noopener">
+              <i class="fas fa-door-open"></i> Room Control
+            </a>
+            <a href="https://nexis-2100.web.app" target="_blank" rel="noopener">
+              <i class="fas fa-rocket"></i> Nexis 2100
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="landing-header-actions">
+        <button id="pwa-install-btn" class="btn btn-outline btn-sm hidden" onclick="window._pwaInstall()">
+          <i class="fas fa-download"></i> Install App
+        </button>
+        <select onchange="setLanguage(this.value)" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:7px 12px;border-radius:8px;font-size:0.85rem;cursor:pointer">
+          <option value="en">🌐 English</option>
+          <option value="am">🇪🇹 አማርኛ</option>
+          <option value="ti">🇪🇹 ትግርኛ</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="showAuthFromLanding('login')"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+        <button class="btn btn-primary btn-sm" onclick="showAuthFromLanding('register-owner')"><i class="fas fa-store"></i> Register Gym</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="landing-hero">
+    <h1>Find Your Perfect Gym</h1>
+    <p>Discover gyms near you, view memberships, and join in seconds.</p>
+    <div class="landing-search-bar">
+      <div style="position:relative;flex:1;min-width:200px">
+        <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none"></i>
+        <input type="text" id="landing-search" placeholder="Search gyms by name..." style="padding-left:44px;width:100%" oninput="window._landingFilter && window._landingFilter()" />
+      </div>
+      <input type="text" id="landing-city" class="city-input" placeholder="Filter by city..." oninput="window._landingFilter && window._landingFilter()" />
+    </div>
+  </div>
+
+  <!-- Stats Strip -->
+  <div class="landing-stats">
+    <div class="landing-stat"><span class="landing-stat-num" id="stat-gyms">—</span><div class="landing-stat-label">Active Gyms</div></div>
+    <div class="landing-stat"><span class="landing-stat-num" id="stat-members">—</span><div class="landing-stat-label">Members</div></div>
+    <div class="landing-stat"><span class="landing-stat-num">3</span><div class="landing-stat-label">Languages</div></div>
+    <div class="landing-stat"><span class="landing-stat-num">4</span><div class="landing-stat-label">Themes</div></div>
+  </div>
+
+  <!-- Gyms Grid -->
+  <div class="landing-body" id="gyms-section">
+    <div class="landing-section-title"><i class="fas fa-dumbbell"></i> Gyms Near You</div>
+    <div id="landing-gyms-grid" class="landing-grid">
+      <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i><span>Loading gyms...</span></div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="landing-features" id="features-section">
+    <div class="landing-features-inner">
+      <h2>Everything You Need to Run Your Gym</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-users"></i></div>
+          <h3>Member Management</h3>
+          <p>Track profiles, ID numbers, photos, memberships and expiry dates in one place.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-credit-card"></i></div>
+          <h3>Payment System</h3>
+          <p>Members upload payment proofs, owners approve, auto-generate receipts.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+          <h3>Analytics</h3>
+          <p>Visual dashboards showing revenue, active members, expiry trends.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-bell"></i></div>
+          <h3>Smart Alerts</h3>
+          <p>Sound + popup notifications when memberships expire. Never miss a renewal.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-dumbbell"></i></div>
+          <h3>Equipment Tracking</h3>
+          <p>Manage gym equipment with photos, quantities and condition status.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-globe"></i></div>
+          <h3>Multi-Language</h3>
+          <p>Full support for English, Amharic and Tigrinya with 4 visual themes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer CTA -->
+  <div class="landing-footer-cta">
+    <div class="landing-cta-card">
+      <i class="fas fa-store"></i>
+      <h3>Own a Gym?</h3>
+      <p>Register your business and manage members, payments, and staff all in one place.</p>
+      <button class="btn btn-primary btn-full" onclick="showAuthFromLanding('register-owner')"><i class="fas fa-plus"></i> Register Your Gym</button>
+    </div>
+    <div class="landing-cta-card">
+      <i class="fas fa-id-card"></i>
+      <h3>Already a Member?</h3>
+      <p>Sign in to view your membership, payment history, and gym announcements.</p>
+      <button class="btn btn-outline btn-full" onclick="showAuthFromLanding('login')"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+    </div>
+    <div class="landing-cta-card">
+      <i class="fas fa-user-plus"></i>
+      <h3>New to GymFlow?</h3>
+      <p>Create a free member account and start discovering gyms in your area.</p>
+      <button class="btn btn-secondary btn-full" onclick="showAuthFromLanding('register')"><i class="fas fa-user-plus"></i> Create Account</button>
+    </div>
+  </div>
+
+  <!-- About Section -->
+  <section id="about-section" class="landing-about">
+    <div class="landing-about-inner">
+      <div class="landing-about-text">
+        <div class="landing-about-badge"><i class="fas fa-dumbbell"></i> About GymFlow</div>
+        <h2>Built for Ethiopian Gyms</h2>
+        <p>GymFlow is a complete gym management platform built for gym owners, staff, and members across Ethiopia. From member tracking and payment verification to equipment management and multi-language support — everything your gym needs in one app.</p>
+        <ul class="landing-about-list">
+          <li><i class="fas fa-check-circle"></i> Role-based access for admin, owner, staff and members</li>
+          <li><i class="fas fa-check-circle"></i> Real-time payment approval with receipt generation</li>
+          <li><i class="fas fa-check-circle"></i> 30-day membership tracking with sound alerts</li>
+          <li><i class="fas fa-check-circle"></i> Full Amharic and Tigrinya language support</li>
+          <li><i class="fas fa-check-circle"></i> PWA — installable on any phone or desktop</li>
+        </ul>
+      </div>
+      <div class="landing-about-stats">
+        <div class="about-stat-card">
+          <i class="fas fa-shield-alt"></i>
+          <div class="about-stat-num">4</div>
+          <div class="about-stat-label">User Roles</div>
+        </div>
+        <div class="about-stat-card">
+          <i class="fas fa-globe"></i>
+          <div class="about-stat-num">3</div>
+          <div class="about-stat-label">Languages</div>
+        </div>
+        <div class="about-stat-card">
+          <i class="fas fa-palette"></i>
+          <div class="about-stat-num">4</div>
+          <div class="about-stat-label">Themes</div>
+        </div>
+        <div class="about-stat-card">
+          <i class="fas fa-mobile-alt"></i>
+          <div class="about-stat-num">PWA</div>
+          <div class="about-stat-label">Installable</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact-section" class="landing-contact">
+    <div class="landing-contact-inner">
+      <div class="landing-contact-heading">
+        <h2>Get in Touch</h2>
+        <p>Have questions about GymFlow? Reach out — we're here to help.</p>
+      </div>
+      <div class="landing-contact-grid">
+        <a href="tel:+251988460167" class="contact-card">
+          <div class="contact-icon"><i class="fas fa-phone"></i></div>
+          <div class="contact-label">Phone</div>
+          <div class="contact-value">+251 988 460 167</div>
+        </a>
+        <a href="mailto:inve15065@gmail.com" class="contact-card">
+          <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">inve15065@gmail.com</div>
+        </a>
+        <a href="https://t.me/alexforge1" target="_blank" rel="noopener" class="contact-card">
+          <div class="contact-icon"><i class="fab fa-telegram"></i></div>
+          <div class="contact-label">Telegram</div>
+          <div class="contact-value">@alexforge1</div>
+        </a>
+        <a href="https://www.tiktok.com/@alexforge1" target="_blank" rel="noopener" class="contact-card">
+          <div class="contact-icon"><i class="fab fa-tiktok"></i></div>
+          <div class="contact-label">TikTok</div>
+          <div class="contact-value">@alexforge1</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <div class="landing-footer-inner">
+      <div class="footer-col">
+        <div class="footer-brand"><i class="fas fa-dumbbell"></i> GymFlow</div>
+        <p class="footer-desc">Professional gym management for Ethiopian gyms. Track members, payments, equipment and more.</p>
+        <div class="footer-social">
+          <a href="tel:+251988460167" title="Call us"><i class="fas fa-phone"></i></a>
+          <a href="mailto:inve15065@gmail.com" title="Email us"><i class="fas fa-envelope"></i></a>
+          <a href="https://t.me/alexforge1" target="_blank" rel="noopener" title="Telegram"><i class="fab fa-telegram"></i></a>
+          <a href="https://www.tiktok.com/@alexforge1" target="_blank" rel="noopener" title="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <div class="footer-col-title">GymFlow</div>
+        <a href="#gyms-section" class="footer-link">Discover Gyms</a>
+        <a href="#features-section" class="footer-link">Features</a>
+        <a href="#about-section" class="footer-link">About</a>
+        <a href="#contact-section" class="footer-link">Contact</a>
+        <a href="#" onclick="showAuthFromLanding('register-owner')" class="footer-link">Register Your Gym</a>
+      </div>
+
+      <div class="footer-col">
+        <div class="footer-col-title">Get Started</div>
+        <a href="#" onclick="showAuthFromLanding('login')" class="footer-link">Sign In</a>
+        <a href="#" onclick="showAuthFromLanding('register')" class="footer-link">Create Member Account</a>
+        <a href="#" onclick="showAuthFromLanding('register-owner')" class="footer-link">Register Gym</a>
+      </div>
+
+      <div class="footer-col">
+        <div class="footer-col-title">Our Other Apps</div>
+        <a href="https://zent-hub.web.app" target="_blank" rel="noopener" class="footer-link"><i class="fas fa-cube"></i> Zent Hub</a>
+        <a href="https://reveq-1.web.app" target="_blank" rel="noopener" class="footer-link"><i class="fas fa-star"></i> Reveq</a>
+        <a href="https://room-control-12.web.app" target="_blank" rel="noopener" class="footer-link"><i class="fas fa-door-open"></i> Room Control</a>
+        <a href="https://nexis-2100.web.app" target="_blank" rel="noopener" class="footer-link"><i class="fas fa-rocket"></i> Nexis 2100</a>
+      </div>
+    </div>
+
+    <div class="landing-footer-bar">
+      <span>&copy; 2026 GymFlow &mdash; Built by <a href="https://t.me/alexforge1" target="_blank" rel="noopener" style="color:var(--accent)">AlexForge</a></span>
+      <div class="footer-bar-links">
+        <a href="#about-section">About</a>
+        <a href="#contact-section">Contact</a>
+        <a href="#" onclick="showAuthFromLanding('login')">Sign In</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══ AUTH SCREEN ═══════════════════════════════════════════════ -->
+<div id="auth-screen" class="screen hidden">
+
+  <!-- Left decorative panel -->
+  <div class="auth-screen-left">
+    <div class="auth-left-content">
+      <i class="fas fa-dumbbell auth-left-logo"></i>
+      <div class="auth-left-title">GymFlow</div>
+      <p class="auth-left-sub">Professional Gym Management System</p>
+      <div class="auth-left-features">
+        <div class="auth-left-feature"><i class="fas fa-users"></i> Member management &amp; tracking</div>
+        <div class="auth-left-feature"><i class="fas fa-credit-card"></i> Payment &amp; subscription system</div>
+        <div class="auth-left-feature"><i class="fas fa-dumbbell"></i> Equipment management</div>
+        <div class="auth-left-feature"><i class="fas fa-chart-line"></i> Analytics &amp; reporting</div>
+        <div class="auth-left-feature"><i class="fas fa-bell"></i> Smart expiry notifications</div>
+        <div class="auth-left-feature"><i class="fas fa-globe"></i> English · አማርኛ · ትግርኛ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-container">
+    <div class="auth-form-wrap">
+
+      <div class="auth-brand">
+        <i class="fas fa-dumbbell"></i>
+        <h1>GymFlow</h1>
+        <p data-i18n="auth.tagline">Professional Gym Management</p>
+      </div>
+
+      <!-- Login -->
+      <div id="login-form" class="auth-form">
+        <h2>Welcome back</h2>
+        <p class="auth-form-subtitle">Sign in to your account to continue</p>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-with-icon">
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="toggle-password" onclick="togglePassword('login-password')"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="handleLogin()">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+        <div class="auth-divider">or</div>
+        <div class="auth-links">
+          <a href="#" onclick="showForgotPassword()"><i class="fas fa-key"></i> Forgot password?</a>
+          <a href="#" onclick="showRegister()"><i class="fas fa-user-plus"></i> Register as Member</a>
+          <a href="#" onclick="showRegisterOwner()" style="color:var(--warning)"><i class="fas fa-store"></i> Register Your Gym</a>
+          <a href="#" onclick="showLanding()" style="color:var(--text-muted)"><i class="fas fa-arrow-left"></i> Back to home</a>
+        </div>
+        <div id="login-error" class="error-msg hidden"></div>
+      </div>
+
+      <!-- Register Member -->
+      <div id="register-form" class="auth-form hidden">
+        <h2>Create Account</h2>
+        <p class="auth-form-subtitle">Join a gym and track your membership</p>
+        <div style="text-align:center;margin-bottom:16px">
+          <div id="reg-photo-preview" style="width:72px;height:72px;border-radius:50%;background:var(--bg-secondary);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;overflow:hidden;cursor:pointer" onclick="document.getElementById('reg-photo-input').click()">
+            <i class="fas fa-camera" style="font-size:1.3rem;color:var(--text-muted)"></i>
+          </div>
+          <input type="file" id="reg-photo-input" accept="image/*" style="display:none" onchange="previewRegPhoto(this)"/>
+          <small style="color:var(--text-muted)">Profile photo (optional)</small>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Full Name *</label><input type="text" id="reg-name" placeholder="John Doe" /></div>
+          <div class="form-group"><label>Phone</label><input type="tel" id="reg-phone" placeholder="+251..." /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Location</label><input type="text" id="reg-location" placeholder="City, Area" /></div>
+          <div class="form-group"><label>ID Number</label><input type="text" id="reg-idnumber" placeholder="Mestawekya" /></div>
+        </div>
+        <div class="form-group"><label>Email *</label><input type="email" id="reg-email" placeholder="you@example.com" /></div>
+        <div class="form-group"><label>Password *</label><input type="password" id="reg-password" placeholder="Min 6 characters" /></div>
+        <button class="btn btn-primary btn-full" onclick="handleRegister()"><i class="fas fa-user-plus"></i> Create Account</button>
+        <div class="auth-links">
+          <a href="#" onclick="showLogin()"><i class="fas fa-arrow-left"></i> Back to Sign In</a>
+        </div>
+        <div id="register-error" class="error-msg hidden"></div>
+      </div>
+
+      <!-- Register Owner -->
+      <div id="register-owner-form" class="auth-form hidden">
+        <div class="auth-form-badge"><i class="fas fa-store"></i> Business Account</div>
+        <h2>Register Your Gym</h2>
+        <p class="auth-form-subtitle">Create a business account to manage your gym</p>
+        <div class="form-row">
+          <div class="form-group"><label>Your Full Name *</label><input type="text" id="ow-reg-name" placeholder="John Doe" /></div>
+          <div class="form-group"><label>Gym Name *</label><input type="text" id="ow-reg-gym" placeholder="PowerFit Gym" /></div>
+        </div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="ow-reg-phone" placeholder="+251..." /></div>
+        <div class="form-group"><label>Email *</label><input type="email" id="ow-reg-email" placeholder="you@example.com" /></div>
+        <div class="form-group">
+          <label>Password *</label>
+          <div class="input-with-icon">
+            <input type="password" id="ow-reg-password" placeholder="Min 6 characters" />
+            <button type="button" class="toggle-password" onclick="togglePassword('ow-reg-password')"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="handleRegisterOwner()"><i class="fas fa-store"></i> Create Business Account</button>
+        <div class="auth-links">
+          <a href="#" onclick="showLogin()"><i class="fas fa-arrow-left"></i> Back to Sign In</a>
+        </div>
+        <div id="register-owner-error" class="error-msg hidden"></div>
+      </div>
+
+      <!-- Forgot Password -->
+      <div id="forgot-form" class="auth-form hidden">
+        <h2>Reset Password</h2>
+        <p class="auth-form-subtitle">Enter your email and we'll send a reset link</p>
+        <div class="form-group"><label>Email</label><input type="email" id="forgot-email" placeholder="you@example.com" /></div>
+        <button class="btn btn-primary btn-full" onclick="handleForgotPassword()"><i class="fas fa-paper-plane"></i> Send Reset Link</button>
+        <div class="auth-links">
+          <a href="#" onclick="showLogin()"><i class="fas fa-arrow-left"></i> Back to Sign In</a>
+        </div>
+        <div id="forgot-msg" class="success-msg hidden"></div>
+      </div>
+
+      <!-- Language & Theme -->
+      <div class="auth-footer">
+        <select id="lang-select" onchange="setLanguage(this.value)">
+          <option value="en">🌐 English</option>
+          <option value="am">🇪🇹 አማርኛ</option>
+          <option value="ti">🇪🇹 ትግርኛ</option>
+        </select>
+        <select id="theme-select" onchange="setTheme(this.value)">
+          <option value="dark">🌑 Dark</option>
+          <option value="blue">🔵 Blue</option>
+          <option value="red">🔴 Red</option>
+          <option value="gold">🟡 Gold</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP SHELL ═════════════════════════════════════════════════ -->
+<div id="app-shell" class="app-shell hidden">
+  <!-- Mobile backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- Mobile top bar -->
+  <div class="mobile-topbar">
+    <div class="mobile-topbar-brand"><i class="fas fa-dumbbell"></i> GymFlow</div>
+    <button class="mobile-topbar-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+  </div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand"><i class="fas fa-dumbbell"></i><span class="brand-name">GymFlow</span></div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebar-avatar"><i class="fas fa-user"></i></div>
+      <div class="user-info">
+        <span class="user-name" id="sidebar-name">Loading...</span>
+        <span class="user-role badge" id="sidebar-role">-</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-controls">
+        <select id="sidebar-lang" onchange="setLanguage(this.value)" title="Language">
+          <option value="en">EN</option>
+          <option value="am">አማ</option>
+          <option value="ti">ትግ</option>
+        </select>
+        <select id="sidebar-theme" onchange="setTheme(this.value)" title="Theme">
+          <option value="dark">🌑</option>
+          <option value="blue">🔵</option>
+          <option value="red">🔴</option>
+          <option value="gold">🟡</option>
+        </select>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="handleLogout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span data-i18n="nav.logout">Logout</span>
+      </button>
+    </div>
+  </aside>
+  <main id="main-content" class="main-content">
+    <div id="page-container"></div>
+  </main>
+</div>
+
+<!-- ═══ GLOBALS ═══════════════════════════════════════════════════ -->
+<div id="toast-container" class="toast-container"></div>
+
+<div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box">
+    <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div id="expiry-popup" class="expiry-popup hidden">
+  <div class="expiry-popup-content">
+    <i class="fas fa-exclamation-triangle"></i>
+    <h3 data-i18n="notify.membershipExpired">Membership Expired</h3>
+    <p id="expiry-popup-msg"></p>
+    <button class="btn btn-primary" onclick="closeExpiryPopup()" data-i18n="notify.uploadPayment">Upload Payment</button>
+  </div>
+</div>
+
+<audio id="notify-sound" preload="auto">
+  <source src="sounds/notify.mp3" type="audio/mpeg" />
+</audio>
+
+<script type="module" src="js/firebase-config.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

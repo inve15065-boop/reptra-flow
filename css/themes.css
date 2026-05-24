@@ -1,0 +1,15 @@
+/* GymFlow - Theme overrides (CSS vars applied via JS/themes.js) */
+/* All theme switching is handled dynamically via JS setTheme() */
+/* This file provides any theme-specific static overrides if needed */
+
+[data-theme="dark"] .sidebar { background: #0d0d1a; }
+[data-theme="blue"] .sidebar { background: #080e1c; }
+[data-theme="red"]  .sidebar { background: #150808; }
+[data-theme="gold"] .sidebar { background: #0a0900; }
+
+[data-theme="dark"] .auth-container,
+[data-theme="blue"] .auth-container,
+[data-theme="red"]  .auth-container,
+[data-theme="gold"] .auth-container {
+  backdrop-filter: blur(10px);
+}
